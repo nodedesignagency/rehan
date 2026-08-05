@@ -1,0 +1,60 @@
+{
+  "character": "Lia",
+  "version": "1.0.0",
+  "format": "mp4/h264",
+  "aspectRatio": "9:16",
+  "resolution": "1080x1920",
+  "durationSeconds": 5,
+  "poster": "../lia-scene-portrait.png",
+  "notes": "Every clip is rendered from the same locked start keyframe (lia-scene-portrait.png), so the sky, hill, shadow and character position are identical across states. Only Lia animates — crossfading between clips reads as one continuous character.",
+  "states": [
+    {
+      "id": "idle",
+      "file": "lia-idle.mp4",
+      "loop": true,
+      "use": "Default resting state. Play whenever nothing else is happening.",
+      "motion": "Slow float with squash and stretch, arm sway, flame flicker, two blinks, shadow scales with height."
+    },
+    {
+      "id": "greeting",
+      "file": "lia-greeting.mp4",
+      "loop": false,
+      "next": "idle",
+      "use": "Screen entry / first introduction, pairs with the \"Hey! I'm Lia!\" bubble.",
+      "motion": "Happy hop, raises an arm and waves twice, open smile, flame bounces."
+    },
+    {
+      "id": "talking",
+      "file": "lia-talking.mp4",
+      "loop": true,
+      "use": "Play while assistant audio or streamed text is being delivered.",
+      "motion": "Mouth opens and closes in speech rhythm, body bobs in time, head tilts, small arm gestures."
+    },
+    {
+      "id": "listening",
+      "file": "lia-listening.mp4",
+      "loop": true,
+      "use": "Play while the mic is open and the user is speaking.",
+      "motion": "Leans in, head tilt, eyes widen, two slow nods, calm slow flame."
+    },
+    {
+      "id": "happy",
+      "file": "lia-happy.mp4",
+      "loop": false,
+      "next": "idle",
+      "use": "Success, streak, correct answer, goal completed.",
+      "motion": "Two excited bounces, arms up, eyes become happy arcs, flame flares, sparkle stars pop."
+    },
+    {
+      "id": "thinking",
+      "file": "lia-thinking.mp4",
+      "loop": true,
+      "use": "Play while waiting on a model response or network call.",
+      "motion": "Head tilts side to side, eyes drift upward, pondering arm gesture, lazy flame lean."
+    }
+  ],
+  "transitions": {
+    "recommendedCrossfadeMs": 450,
+    "rule": "Non-looping states (greeting, happy) return to their \"next\" state when they finish."
+  }
+}

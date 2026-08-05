@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lia — Animated Character Preview</title>
+<style>
+  :root {
+    --lavender-top: #c9b0f2;
+    --lavender-bot: #ded0f7;
+    --ink: #2c2340;
+    --btn-a: #8f6ff0;
+    --btn-b: #6b6bf5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #141318;
+    color: #e9e6f2;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    padding: 40px 20px 64px;
+  }
+
+  header { text-align: center; }
+  h1 { margin: 0 0 6px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  header p { margin: 0; font-size: 13px; color: #9b95ad; }
+
+  /* ---- phone frame ---- */
+  .phone {
+    position: relative;
+    width: 340px;
+    height: 712px;
+    background: #000;
+    border-radius: 54px;
+    padding: 10px;
+    box-shadow: 0 30px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06);
+    flex: none;
+  }
+  .screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 45px;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--lavender-top) 0%, var(--lavender-bot) 45%, #fafafa 46%);
+  }
+
+  /* the Magnific clip is a full-bleed 9:16 plate: sky + hill + character */
+  .stage { position: absolute; inset: 0; }
+  .stage video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity .45s ease;
+  }
+  .stage video.is-active { opacity: 1; }
+
+  /* ---- overlaid app chrome ---- */
+  .notch {
+    position: absolute;
+    top: 12px; left: 50%;
+    transform: translateX(-50%);
+    width: 108px; height: 30px;
+    background: #000;
+    border-radius: 18px;
+    z-index: 4;
+  }
+  .statusbar {
+    position: absolute;
+    top: 18px; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 26px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    z-index: 3;
+  }
+  .back {
+    position: absolute;
+    top: 58px; left: 20px;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.62);
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    font-size: 15px;
+    z-index: 3;
+    backdrop-filter: blur(6px);
+  }
+  .bubble {
+    position: absolute;
+    top: 27%; left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 11px 20px;
+    border-radius: 18px;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(60,40,110,.16);
+    z-index: 3;
+    animation: bubblePop .5s cubic-bezier(.2,1.3,.4,1) both;
+  }
+  .bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -6px; left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 13px; height: 13px;
+    background: #fff;
+    border-radius: 2px;
+  }
+  @keyframes bubblePop {
+    from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(.9); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  }
+  .cta {
+    position: absolute;
+    left: 22px; right: 22px; bottom: 34px;
+    height: 56px;
+    border: 0;
+    border-radius: 28px;
+    background: linear-gradient(95deg, var(--btn-a), var(--btn-b));
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    z-index: 3;
+    box-shadow: 0 10px 24px rgba(110,90,240,.38);
+    transition: transform .18s cubic-bezier(.2,1.2,.4,1), box-shadow .18s ease;
+  }
+  .cta:active { transform: scale(.97); box-shadow: 0 6px 16px rgba(110,90,240,.3); }
+
+  /* ---- state switcher ---- */
+  .states {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    max-width: 420px;
+  }
+  .states button {
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.05);
+    color: #d6d1e6;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .16s ease, color .16s ease, border-color .16s ease;
+  }
+  .states button:hover { background: rgba(255,255,255,.1); }
+  .states button[aria-pressed="true"] {
+    background: linear-gradient(95deg, var(--btn-a), var(--btn-b));
+    border-color: transparent;
+    color: #fff;
+  }
+  .hint { font-size: 12px; color: #7d7791; text-align: center; max-width: 380px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Lia — character animation states</h1>
+  <p>Tap a state to switch. Clips crossfade so transitions stay smooth.</p>
+</header>
+
+<div class="phone">
+  <div class="screen">
+    <div class="stage" id="stage"></div>
+
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span>▮▮▮ ⌁ 32</span></div>
+    <div class="back">‹</div>
+    <div class="bubble" id="bubble">Hey! I'm Lia!</div>
+    <button class="cta">Let's Go</button>
+  </div>
+</div>
+
+<div class="states" id="states"></div>
+<p class="hint">
+  Each clip is a full-bleed 9:16 plate rendered from one locked keyframe, so the sky, hill and
+  character position line up exactly across every state — only Lia moves.
+</p>
+
+<script>
+  const STATES = [
+    { id: "idle",      label: "Idle",      line: "Hey! I'm Lia!" },
+    { id: "greeting",  label: "Greeting",  line: "Hey! I'm Lia!" },
+    { id: "talking",   label: "Talking",   line: "So here's the thing…" },
+    { id: "listening", label: "Listening", line: "I'm listening…" },
+    { id: "happy",     label: "Happy",     line: "Yesss! Nice one!" },
+    { id: "thinking",  label: "Thinking",  line: "Hmm, let me think…" },
+  ];
+
+  const stage  = document.getElementById("stage");
+  const bar    = document.getElementById("states");
+  const bubble = document.getElementById("bubble");
+  const videos = {};
+
+  // Preload every clip up front so switching never shows a gap.
+  STATES.forEach((s, i) => {
+    const v = document.createElement("video");
+    v.src = `../assets/lia/animations/lia-${s.id}.mp4`;
+    v.poster = "../assets/lia/lia-scene-portrait.png";
+    v.loop = true;
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = "auto";
+    if (i === 0) v.classList.add("is-active");
+    stage.appendChild(v);
+    videos[s.id] = v;
+
+    const b = document.createElement("button");
+    b.textContent = s.label;
+    b.setAttribute("aria-pressed", String(i === 0));
+    b.onclick = () => setState(s.id);
+    bar.appendChild(b);
+  });
+
+  function setState(id) {
+    STATES.forEach((s, i) => {
+      const active = s.id === id;
+      videos[s.id].classList.toggle("is-active", active);
+      bar.children[i].setAttribute("aria-pressed", String(active));
+      if (active) {
+        videos[s.id].currentTime = 0;
+        videos[s.id].play().catch(() => {});
+        bubble.textContent = s.line;
+        bubble.style.animation = "none";
+        void bubble.offsetWidth;
+        bubble.style.animation = "";
+      } else {
+        videos[s.id].pause();
+      }
+    });
+  }
+
+  videos.idle.play().catch(() => {});
+</script>
+</body>
+</html>
